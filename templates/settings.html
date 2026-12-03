@@ -1,0 +1,169 @@
+{% extends "base.html" %}
+
+{% block title %}Finora - Settings{% endblock %}
+
+{% block content %}
+<!-- HEADER -->
+<header class="header">
+    <div>
+        <div class="breadcrumb">
+            Finance /
+            <span>Settings</span>
+        </div>
+
+        <h1>Settings & Preferences</h1>
+        <p>Manage your account configurations, default financial month, and system preferences.</p>
+    </div>
+
+    <div class="header-actions">
+        <button class="icon-button" type="button" aria-label="Notifications">
+            🔔
+            <span class="notification-dot"></span>
+        </button>
+    </div>
+</header>
+
+<div class="settings-grid-layout">
+    <!-- FINANCIAL MONTH PREFERENCE -->
+    <div class="settings-box">
+        <h3>Default Financial Month</h3>
+        <p>Choose the default month loaded across your analytics and dashboard.</p>
+
+        <div class="settings-field">
+            <label for="settingsFinancialMonth">Active Reporting Month</label>
+            <select id="settingsFinancialMonth">
+                <!-- Dynamically populated via JS -->
+            </select>
+        </div>
+
+        <button type="button" id="saveMonthPrefBtn" class="add-button" style="width: auto; padding: 10px 18px;">
+            Save Preference
+        </button>
+    </div>
+
+    <!-- PROFILE INFORMATION -->
+    <div class="settings-box">
+        <h3>Account Profile</h3>
+        <p>Your personal account credentials and tier info.</p>
+
+        <div class="settings-field">
+            <label>Full Name</label>
+            <input type="text" value="{{ user_name or 'Mohammed' }}" readonly style="background: #f3f4f6; color: #4b5563;">
+        </div>
+
+        <div class="settings-field">
+            <label>Registered Email</label>
+            <input type="email" value="{{ user_email or 'mohammed@example.com' }}" readonly style="background: #f3f4f6; color: #4b5563;">
+        </div>
+
+        <div class="settings-field">
+            <label>Membership Tier</label>
+            <div style="display: flex; align-items: center; justify-content: space-between; padding: 10px 14px; background: #f0edff; border: 1px solid #ded9ff; border-radius: 8px;">
+                <span style="font-size: 12px; font-weight: 700; color: #6257e8;">Personal Intelligence (Free Tier)</span>
+                <span style="font-size: 11px; color: #6257e8; font-weight: 600;">Active ●</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- SYSTEM PREFERENCES -->
+    <div class="settings-box">
+        <h3>System Preferences</h3>
+        <p>Configure currency formatting and notification delivery.</p>
+
+        <div class="settings-field">
+            <label>Base Currency</label>
+            <select id="settingsCurrency">
+                <option value="INR" selected>₹ Indian Rupee (INR)</option>
+                <option value="USD">$ US Dollar (USD)</option>
+                <option value="EUR">€ Euro (EUR)</option>
+                <option value="GBP">£ British Pound (GBP)</option>
+            </select>
+        </div>
+
+        <div class="settings-field">
+            <label>Date Format</label>
+            <select id="settingsDateFormat">
+                <option value="DD-MM-YYYY" selected>DD/MM/YYYY (e.g. 12/11/2026)</option>
+                <option value="YYYY-MM-DD">YYYY-MM-DD (e.g. 2026-11-12)</option>
+            </select>
+        </div>
+
+        <button type="button" class="add-button" id="saveSystemPrefsBtn" style="width: auto; padding: 10px 18px;">
+            Save Preferences
+        </button>
+    </div>
+
+    <!-- SECURITY & SESSION -->
+    <div class="settings-box">
+        <h3>Session Management</h3>
+        <p>Security controls for your active session.</p>
+
+        <div style="padding: 14px; background: #fff5f5; border: 1px solid #fed7d7; border-radius: 8px; margin-bottom: 18px;">
+            <strong style="color: #c53030; font-size: 12px; display: block; margin-bottom: 4px;">Sign Out</strong>
+            <p style="color: #742a2a; font-size: 11px; margin: 0;">
+                Terminating your session clears stored cookies and prevents unauthorized access on shared devices.
+            </p>
+        </div>
+
+        <button type="button" id="settingsLogoutBtn" class="cancel-button" style="background: #dc2626; color: white; border: none; padding: 11px 20px; font-weight: 600;">
+            Sign Out of Finora
+        </button>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+    const monthSelect = document.getElementById("settingsFinancialMonth");
+    const saveMonthBtn = document.getElementById("saveMonthPrefBtn");
+    const saveSysBtn = document.getElementById("saveSystemPrefsBtn");
+    const logoutBtn = document.getElementById("settingsLogoutBtn");
+
+    if (monthSelect) {
+        const today = new Date();
+        for (let i = 0; i < 12; i++) {
+            const d = new Date(today.getFullYear(), today.getMonth() - i, 1);
+            const ym = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
+            const opt = document.createElement("option");
+            opt.value = ym;
+            opt.textContent = d.toLocaleDateString("en-IN", { month: "long", year: "numeric" });
+            monthSelect.appendChild(opt);
+        }
+    }
+
+    if (saveMonthBtn) {
+        saveMonthBtn.addEventListener("click", function () {
+            if (typeof showAppToast === "function") {
+                showAppToast("Default financial month updated!");
+            } else {
+                alert("Default financial month updated!");
+            }
+        });
+    }
+
+    if (saveSysBtn) {
+        saveSysBtn.addEventListener("click", function () {
+            if (typeof showAppToast === "function") {
+                showAppToast("System preferences saved!");
+            } else {
+                alert("System preferences saved!");
+            }
+        });
+    }
+
+    if (logoutBtn) {
+        logoutBtn.addEventListener("click", async function () {
+            if (!confirm("Are you sure you want to sign out?")) return;
+            try {
+                const res = await fetch("/api/logout", { method: "POST" });
+                if (res.ok) window.location.href = "/login";
+            } catch (err) {
+                alert("Error logging out.");
+            }
+        });
+    }
+});
+</script>
+{% endblock %}
+

@@ -1,0 +1,299 @@
+{% extends "base.html" %}
+
+{% block title %}Finora - Personal Finance Analytics{% endblock %}
+
+{% block content %}
+<!-- HEADER -->
+<header class="header">
+    <div>
+        <div class="breadcrumb">
+            Finance /
+            <span>Dashboard</span>
+        </div>
+
+        <h1>
+            Good afternoon, {{ user_name or 'Mohammed' }} 👋
+        </h1>
+
+        <p id="dashboardMonthText">
+            Here's your financial overview for the current month.
+        </p>
+    </div>
+
+    <div class="header-actions">
+        <button class="icon-button" type="button" aria-label="Notifications">
+            🔔
+            <span class="notification-dot"></span>
+        </button>
+
+        <button class="add-button" id="addTransactionButton" type="button">
+            <span>+</span>
+            Add Transaction
+        </button>
+    </div>
+</header>
+
+<!-- SUMMARY CARDS -->
+<section class="summary-grid">
+    <!-- BALANCE -->
+    <div class="stat-card">
+        <div class="stat-top">
+            <div>
+                <p>Total Balance</p>
+                <h2 id="totalBalance">₹0</h2>
+            </div>
+            <div class="stat-icon blue">₹</div>
+        </div>
+        <div class="stat-bottom">
+            <span class="positive stat-change">↑ 0%</span>
+            <span>vs last month</span>
+        </div>
+    </div>
+
+    <!-- INCOME -->
+    <div class="stat-card">
+        <div class="stat-top">
+            <div>
+                <p>Total Income</p>
+                <h2 id="totalIncome">₹0</h2>
+            </div>
+            <div class="stat-icon green">↙</div>
+        </div>
+        <div class="stat-bottom">
+            <span class="positive stat-change">↑ 0%</span>
+            <span>vs last month</span>
+        </div>
+    </div>
+
+    <!-- EXPENSE -->
+    <div class="stat-card">
+        <div class="stat-top">
+            <div>
+                <p>Total Expenses</p>
+                <h2 id="totalExpenses">₹0</h2>
+            </div>
+            <div class="stat-icon red">↗</div>
+        </div>
+        <div class="stat-bottom">
+            <span class="negative stat-change">↑ 0%</span>
+            <span>vs last month</span>
+        </div>
+    </div>
+
+    <!-- SAVINGS -->
+    <div class="stat-card">
+        <div class="stat-top">
+            <div>
+                <p>Savings Rate</p>
+                <h2 id="savingsRate">0%</h2>
+            </div>
+            <div class="stat-icon purple">%</div>
+        </div>
+        <div class="stat-bottom">
+            <span class="positive">↑ 0%</span>
+            <span>vs last month</span>
+        </div>
+    </div>
+</section>
+
+<!-- MAIN CHART AREA -->
+<section class="dashboard-grid">
+    <!-- CASH FLOW -->
+    <div class="card cash-flow">
+        <div class="card-header">
+            <div>
+                <h3>Cash Flow</h3>
+                <p>Income vs expenses over the last 6 months</p>
+            </div>
+            <select id="period">
+                <option>Last 6 months</option>
+                <option>Last 12 months</option>
+                <option>This year</option>
+            </select>
+        </div>
+        <div class="chart-wrapper">
+            <canvas id="cashFlowChart"></canvas>
+        </div>
+    </div>
+
+    <!-- EXPENSE BREAKDOWN -->
+    <div class="card">
+        <div class="card-header">
+            <div>
+                <h3>Expense Breakdown</h3>
+                <p id="expenseMonthText">Current month spending</p>
+            </div>
+            <a href="/analytics" style="text-decoration:none; font-size:11px; color:#6257e8; font-weight:600;">Details →</a>
+        </div>
+
+        <div class="expense-chart">
+            <canvas id="expenseChart"></canvas>
+            <div class="donut-center">
+                <strong id="expenseChartTotal">₹0</strong>
+                <span>Total</span>
+            </div>
+        </div>
+
+        <div class="expense-list">
+            <div class="expense-row">
+                <div><i class="dot food"></i> Food</div>
+                <strong>₹0</strong>
+            </div>
+            <div class="expense-row">
+                <div><i class="dot shopping"></i> Shopping</div>
+                <strong>₹0</strong>
+            </div>
+            <div class="expense-row">
+                <div><i class="dot transport"></i> Transport</div>
+                <strong>₹0</strong>
+            </div>
+            <div class="expense-row">
+                <div><i class="dot bills"></i> Bills</div>
+                <strong>₹0</strong>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- FORECAST PREVIEW -->
+<section class="card forecast-section">
+    <div class="card-header">
+        <div>
+            <div class="title-with-ai">
+                <h3>Expense Forecast</h3>
+                <span class="ai-tag">✦ ML Powered</span>
+            </div>
+            <p>Predicted expenses based on your historical spending</p>
+        </div>
+
+        <a href="/forecast" class="forecast-button" style="text-decoration:none; display:inline-flex; align-items:center; gap:4px;">
+            View detailed forecast →
+        </a>
+    </div>
+
+    <div class="forecast-grid">
+        <div class="forecast-box">
+            <span>OCTOBER</span>
+            <strong>₹44,850</strong>
+            <div class="forecast-change positive">↑ 5.9%</div>
+            <small>Predicted expenses</small>
+        </div>
+
+        <div class="forecast-box">
+            <span>NOVEMBER</span>
+            <strong>₹46,200</strong>
+            <div class="forecast-change negative">↑ 3.0%</div>
+            <small>Predicted expenses</small>
+        </div>
+
+        <div class="forecast-box">
+            <span>DECEMBER</span>
+            <strong>₹49,750</strong>
+            <div class="forecast-change negative">↑ 7.7%</div>
+            <small>Predicted expenses</small>
+        </div>
+
+        <div class="insight-box">
+            <div class="insight-icon">✦</div>
+            <div>
+                <strong>AI Financial Insight</strong>
+                <p>
+                    Your spending is trending upward. Reducing shopping and food expenses by 10% could increase your monthly savings by approximately ₹1,565.
+                </p>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- BOTTOM SECTION -->
+<section class="bottom-grid">
+    <!-- RECENT TRANSACTIONS -->
+    <div class="card transactions">
+        <div class="card-header">
+            <div>
+                <h3>Recent Transactions</h3>
+                <p>Your latest financial activity</p>
+            </div>
+
+            <a href="/transactions" class="view-button" style="text-decoration:none; display:inline-flex; align-items:center; gap:4px;">
+                View all →
+            </a>
+        </div>
+
+        <div class="transaction-list">
+            <div class="no-transactions-message">
+                Loading transactions...
+            </div>
+        </div>
+    </div>
+
+    <!-- BUDGET -->
+    <div class="card budget-card">
+        <div class="card-header">
+            <div>
+                <h3>Monthly Budget</h3>
+                <p id="budgetMonth">Loading month...</p>
+            </div>
+            <a href="/budgets" style="text-decoration:none; font-size:11px; color:#6257e8; font-weight:600;">Details →</a>
+        </div>
+
+        <div class="budget-total">
+            <strong id="budgetUsedDisplay">₹0</strong>
+            <span>of <span id="budgetAmountDisplay">₹0</span></span>
+        </div>
+
+        <div class="progress">
+            <div class="progress-bar" id="budgetProgressBar" style="width: 0%;"></div>
+        </div>
+
+        <div class="budget-status">
+            <span id="budgetPercentage">0% used</span>
+            <strong id="budgetRemainingDisplay">₹0 left</strong>
+        </div>
+
+        <div class="budget-warning" id="budgetWarning">
+            <span>⚠</span>
+            <p id="budgetWarningText">
+                Set a monthly budget to start tracking your spending.
+            </p>
+        </div>
+
+        <button class="manage-budget" id="manageBudgetButton" type="button">
+            Manage Budget
+        </button>
+
+        <button class="connect-upi-button" id="connectUpiButton" type="button">
+            <span class="upi-icon">₹</span>
+            <span>Connect to UPI</span>
+            <span class="upi-arrow">→</span>
+        </button>
+    </div>
+</section>
+
+<!-- SETTINGS / MONTH SELECTOR -->
+<section class="settings-section">
+    <div class="card settings-card">
+        <div class="card-header">
+            <div>
+                <h3>Financial Month</h3>
+                <p>Select a month to view your financial data across the dashboard.</p>
+            </div>
+        </div>
+
+        <div class="settings-form-group">
+            <label for="financialMonth">Select Month</label>
+            <select id="financialMonth" class="settings-select">
+                <!-- JavaScript generates current + previous 11 months -->
+            </select>
+        </div>
+
+        <button type="button" id="applyFinancialMonth" class="primary-button">
+            View Month
+        </button>
+    </div>
+</section>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/dashboard.js') }}"></script>
+{% endblock %}

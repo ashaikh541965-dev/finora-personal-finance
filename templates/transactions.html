@@ -1,0 +1,146 @@
+{% extends "base.html" %}
+
+{% block title %}Finora - Transactions{% endblock %}
+
+{% block content %}
+<!-- HEADER -->
+<header class="header">
+    <div>
+        <div class="breadcrumb">
+            Finance /
+            <span>Transactions</span>
+        </div>
+
+        <h1>Transactions</h1>
+        <p>Search, filter, and manage your complete transaction history.</p>
+    </div>
+
+    <div class="header-actions">
+        <button class="icon-button" type="button" aria-label="Notifications">
+            🔔
+            <span class="notification-dot"></span>
+        </button>
+
+        <button class="add-button" id="addTransactionButton" type="button">
+            <span>+</span>
+            Add Transaction
+        </button>
+    </div>
+</header>
+
+<!-- KPI STRIP -->
+<section class="kpi-strip">
+    <div class="kpi-card">
+        <p>Total Transactions</p>
+        <h2 id="totalTxCount">0</h2>
+        <div class="kpi-sub">
+            <span>All recorded entries</span>
+        </div>
+    </div>
+
+    <div class="kpi-card">
+        <p>Total Inflow</p>
+        <h2 id="totalTxIncome" style="color: #20a86b;">₹0</h2>
+        <div class="kpi-sub">
+            <span class="positive">↙ Incomes</span>
+        </div>
+    </div>
+
+    <div class="kpi-card">
+        <p>Total Outflow</p>
+        <h2 id="totalTxExpense" style="color: #ed5c68;">₹0</h2>
+        <div class="kpi-sub">
+            <span class="negative">↗ Expenses</span>
+        </div>
+    </div>
+
+    <div class="kpi-card">
+        <p>Net Cash Flow</p>
+        <h2 id="totalTxNet">₹0</h2>
+        <div class="kpi-sub">
+            <span>Inflow minus outflow</span>
+        </div>
+    </div>
+</section>
+
+<!-- FILTERS TOOLBAR -->
+<section class="filters-toolbar">
+    <div class="search-box">
+        <span class="search-icon">🔍</span>
+        <input type="text"
+               id="txSearchInput"
+               placeholder="Search by description or category...">
+    </div>
+
+    <div class="filter-pills" id="txTypePills">
+        <button type="button" class="filter-pill active" data-type="all">All</button>
+        <button type="button" class="filter-pill" data-type="expense">Expenses</button>
+        <button type="button" class="filter-pill" data-type="income">Income</button>
+    </div>
+
+    <select id="txCategorySelect" class="filter-select">
+        <option value="all">All Categories</option>
+        <option value="Food">Food</option>
+        <option value="Shopping">Shopping</option>
+        <option value="Transport">Transport</option>
+        <option value="Bills">Bills</option>
+        <option value="Entertainment">Entertainment</option>
+        <option value="Education">Education</option>
+        <option value="Healthcare">Healthcare</option>
+        <option value="Salary">Salary</option>
+        <option value="Other">Other</option>
+    </select>
+
+    <select id="txMonthSelect" class="filter-select">
+        <option value="all">All Months</option>
+        <!-- Populated via JS -->
+    </select>
+
+    <select id="txSortSelect" class="filter-select">
+        <option value="date-desc">Newest First</option>
+        <option value="date-asc">Oldest First</option>
+        <option value="amount-desc">Highest Amount</option>
+        <option value="amount-asc">Lowest Amount</option>
+    </select>
+</section>
+
+<!-- DATA TABLE CARD -->
+<section class="table-card">
+    <div class="table-responsive">
+        <table class="data-table">
+            <thead>
+                <tr>
+                    <th style="width: 60px;">Type</th>
+                    <th>Description</th>
+                    <th>Category</th>
+                    <th>Date</th>
+                    <th style="text-align: right;">Amount</th>
+                    <th style="width: 70px; text-align: center;">Action</th>
+                </tr>
+            </thead>
+            <tbody id="txTableBody">
+                <!-- Dynamically populated -->
+            </tbody>
+        </table>
+
+        <!-- EMPTY STATE -->
+        <div class="empty-state" id="txEmptyState" style="display: none;">
+            <div class="empty-state-icon">📂</div>
+            <h4>No transactions found</h4>
+            <p>Try adjusting your search query or filters to find what you're looking for.</p>
+        </div>
+    </div>
+
+    <div class="table-footer">
+        <span id="txCountFooter">Loading transactions...</span>
+        <button type="button" class="view-button" id="txResetFiltersBtn" style="display: none;">
+            Reset Filters
+        </button>
+    </div>
+</section>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/transactions.js') }}"></script>
+{% endblock %}
+

@@ -1,0 +1,651 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Finora - Finance Intelligence{% endblock %}</title>
+
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <style>
+        /* Profile three-dot menu and logout option */
+        .profile-menu-container {
+            position: relative;
+            display: flex;
+            align-items: center;
+            margin-left: auto;
+        }
+
+        .profile-menu-button {
+            border: 0;
+            background: transparent;
+            cursor: pointer;
+            padding: 6px 8px;
+            border-radius: 8px;
+            font: inherit;
+            line-height: 1;
+            color: #7e89a5;
+        }
+
+        .profile-menu-button:hover {
+            background: rgba(98, 87, 232, 0.10);
+            color: white;
+        }
+
+        .profile-dropdown {
+            display: none;
+            position: absolute;
+            right: 0;
+            bottom: calc(100% + 8px);
+            min-width: 150px;
+            padding: 6px;
+            background: #ffffff;
+            border: 1px solid #e8e8ef;
+            border-radius: 10px;
+            box-shadow: 0 8px 24px rgba(25, 25, 50, 0.14);
+            z-index: 1000;
+        }
+
+        .profile-dropdown.show {
+            display: block;
+        }
+
+        .profile-dropdown button {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            width: 100%;
+            border: 0;
+            border-radius: 7px;
+            padding: 10px 12px;
+            background: transparent;
+            color: #dc2626;
+            font: inherit;
+            text-align: left;
+            cursor: pointer;
+            font-size: 13px;
+            font-weight: 500;
+        }
+
+        .profile-dropdown button:hover {
+            background: #fff1f2;
+        }
+
+        /* Toast notification */
+        .app-toast {
+            position: fixed;
+            bottom: 24px;
+            right: 24px;
+            background: #172033;
+            color: white;
+            padding: 12px 20px;
+            border-radius: 10px;
+            font-size: 13px;
+            font-weight: 500;
+            box-shadow: 0 8px 24px rgba(0,0,0,0.2);
+            z-index: 9999;
+            display: none;
+            align-items: center;
+            gap: 10px;
+            animation: slideUp 0.3s ease;
+        }
+        .app-toast.success { background: #059669; }
+        .app-toast.error { background: #dc2626; }
+        @keyframes slideUp {
+            from { transform: translateY(20px); opacity: 0; }
+            to { transform: translateY(0); opacity: 1; }
+        }
+    </style>
+    {% block extra_head %}{% endblock %}
+</head>
+<body>
+
+<div class="app">
+
+    <!-- =====================================================
+         SIDEBAR
+    ====================================================== -->
+    <aside class="sidebar">
+
+        <div class="logo">
+            <div class="logo-icon">
+                <span>₹</span>
+            </div>
+            <div>
+                <h2>Finora</h2>
+                <small>Finance Intelligence</small>
+            </div>
+        </div>
+
+        <div class="menu-title">
+            MAIN MENU
+        </div>
+
+        <nav>
+            <a href="/" class="nav-link {% if active_page == 'dashboard' %}active{% endif %}">
+                <span class="nav-icon">⌂</span>
+                Dashboard
+            </a>
+
+            <a href="/transactions" class="nav-link {% if active_page == 'transactions' %}active{% endif %}">
+                <span class="nav-icon">⇄</span>
+                Transactions
+            </a>
+
+            <a href="/analytics" class="nav-link {% if active_page == 'analytics' %}active{% endif %}">
+                <span class="nav-icon">◔</span>
+                Analytics
+            </a>
+
+            <a href="/forecast" class="nav-link {% if active_page == 'forecast' %}active{% endif %}">
+                <span class="nav-icon">⌁</span>
+                Forecast
+            </a>
+
+            <a href="/budgets" class="nav-link {% if active_page == 'budgets' %}active{% endif %}">
+                <span class="nav-icon">◎</span>
+                Budgets
+            </a>
+        </nav>
+
+        <div class="menu-title settings-title">
+            ACCOUNT
+        </div>
+
+        <nav>
+            <a href="/settings" class="nav-link {% if active_page == 'settings' %}active{% endif %}">
+                <span class="nav-icon">⚙</span>
+                Settings
+            </a>
+
+            <a href="#" class="nav-link" id="helpNavLink">
+                <span class="nav-icon">?</span>
+                Help
+            </a>
+        </nav>
+
+        <!-- SIDEBAR BOTTOM -->
+        <div class="sidebar-bottom">
+
+            <!-- SMART INSIGHTS -->
+            <div class="upgrade-card">
+                <div class="upgrade-icon">✦</div>
+                <strong>Smart Insights</strong>
+                <p>AI-powered analysis of your spending.</p>
+                <button type="button" id="sidebarUpgradeButton">Explore Insights →</button>
+            </div>
+
+            <!-- USER PROFILE -->
+            <div class="user-profile">
+                <div class="user-avatar">{{ user_initials or 'MA' }}</div>
+
+                <div class="user-info">
+                    <strong>{{ user_name or 'Mohammed' }}</strong>
+                    <span>Personal Account</span>
+                </div>
+
+                <!-- THREE DOTS + LOGOUT MENU -->
+                <div class="profile-menu-container">
+                    <button class="more profile-menu-button"
+                            id="profileMenuButton"
+                            type="button"
+                            aria-label="Open profile menu"
+                            aria-expanded="false">•••</button>
+
+                    <div class="profile-dropdown" id="profileDropdown">
+                        <button type="button" id="profileLogoutButton">
+                            <span aria-hidden="true">↪</span>
+                            <span>Logout</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+
+    </aside>
+
+    <!-- =====================================================
+         MAIN CONTENT BLOCK
+    ====================================================== -->
+    <main class="main">
+        {% block content %}{% endblock %}
+    </main>
+
+</div>
+
+<!-- =========================================================
+     GLOBAL MODALS
+========================================================== -->
+
+<!-- BUDGET MODAL -->
+<div class="modal-overlay" id="budgetModal">
+    <div class="modal">
+        <div class="modal-header">
+            <div>
+                <h2>Manage Budget</h2>
+                <p>Set your monthly spending budget</p>
+            </div>
+            <button id="closeBudgetButton" type="button">×</button>
+        </div>
+
+        <form id="budgetForm">
+            <label for="budgetAmount">Monthly Budget</label>
+            <div class="amount-input">
+                <span>₹</span>
+                <input type="number"
+                       id="budgetAmount"
+                       name="budgetAmount"
+                       placeholder="50000"
+                       min="1"
+                       step="1"
+                       required>
+            </div>
+
+            <div class="modal-actions">
+                <button type="button" class="cancel-button" id="cancelBudgetButton">Cancel</button>
+                <button type="submit" class="save-button" id="saveBudgetButton">Save Budget</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- TRANSACTION MODAL -->
+<div class="modal-overlay" id="transactionModal">
+    <div class="modal">
+        <div class="modal-header">
+            <div>
+                <h2>Add Transaction</h2>
+                <p>Add a new income or expense</p>
+            </div>
+            <button id="closeTransactionButton" type="button">×</button>
+        </div>
+
+        <form id="transactionForm">
+            <label>Transaction Type</label>
+            <div class="type-buttons">
+                <label>
+                    <input type="radio" name="transactionType" value="expense" checked>
+                    <span>Expense</span>
+                </label>
+                <label>
+                    <input type="radio" name="transactionType" value="income">
+                    <span>Income</span>
+                </label>
+            </div>
+
+            <label>Amount</label>
+            <div class="amount-input">
+                <span>₹</span>
+                <input type="number"
+                       id="amount"
+                       placeholder="0.00"
+                       min="0.01"
+                       step="0.01"
+                       required>
+            </div>
+
+            <label>Category</label>
+            <select id="category" required>
+                <option value="Food">Food</option>
+                <option value="Shopping">Shopping</option>
+                <option value="Transport">Transport</option>
+                <option value="Bills">Bills</option>
+                <option value="Entertainment">Entertainment</option>
+                <option value="Education">Education</option>
+                <option value="Healthcare">Healthcare</option>
+                <option value="Salary">Salary</option>
+                <option value="Other">Other</option>
+            </select>
+
+            <label>Description</label>
+            <input type="text"
+                   id="description"
+                   placeholder="What was this transaction for?">
+
+            <label>Date</label>
+            <input type="date"
+                   id="transactionDate"
+                   required>
+
+            <div class="modal-actions">
+                <button type="button" class="cancel-button" id="cancelTransactionButton">Cancel</button>
+                <button type="submit" class="save-button" id="saveTransactionButton">Add Transaction</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- UPI COMING SOON MODAL -->
+<div class="modal-overlay" id="upiComingSoonModal">
+    <div class="modal upi-coming-soon-modal">
+        <div class="upi-coming-soon-icon">₹</div>
+        <h2>Connect to UPI</h2>
+        <p>UPI integration is coming soon!</p>
+        <span class="upi-coming-soon-text">
+            Soon you'll be able to connect your UPI account and automatically track your transactions.
+        </span>
+        <button type="button" class="save-button" id="closeUpiComingSoonButton">Got it</button>
+    </div>
+</div>
+
+<!-- GLOBAL TOAST NOTIFICATION -->
+<div class="app-toast" id="appToast"></div>
+
+<!-- =========================================================
+     GLOBAL SCRIPTS (PROFILE, MODALS, HELP)
+========================================================== -->
+<script>
+// Show toast notification
+function showAppToast(message, type = 'success') {
+    const toast = document.getElementById('appToast');
+    if (!toast) return;
+    toast.textContent = message;
+    toast.className = `app-toast ${type}`;
+    toast.style.display = 'flex';
+    setTimeout(() => {
+        toast.style.display = 'none';
+    }, 3500);
+}
+
+// Currency formatter
+function formatCurrency(amount) {
+    const num = Number(amount) || 0;
+    return '₹' + num.toLocaleString('en-IN', {
+        maximumFractionDigits: 2,
+        minimumFractionDigits: 0
+    });
+}
+
+// Get local date YYYY-MM-DD
+function getLocalToday() {
+    const now = new Date();
+    const year = now.getFullYear();
+    const month = String(now.getMonth() + 1).padStart(2, '0');
+    const day = String(now.getDate()).padStart(2, '0');
+    return `${year}-${month}-${day}`;
+}
+
+document.addEventListener("DOMContentLoaded", function () {
+
+    // ----------------------------------------------------
+    // Profile Dropdown & Logout
+    // ----------------------------------------------------
+    const menuButton = document.getElementById("profileMenuButton");
+    const dropdown = document.getElementById("profileDropdown");
+    const logoutButton = document.getElementById("profileLogoutButton");
+
+    if (menuButton && dropdown) {
+        menuButton.addEventListener("click", function (event) {
+            event.stopPropagation();
+            const isOpen = dropdown.classList.toggle("show");
+            menuButton.setAttribute("aria-expanded", String(isOpen));
+        });
+
+        document.addEventListener("click", function (event) {
+            if (!dropdown.contains(event.target) && !menuButton.contains(event.target)) {
+                dropdown.classList.remove("show");
+                menuButton.setAttribute("aria-expanded", "false");
+            }
+        });
+
+        document.addEventListener("keydown", function (event) {
+            if (event.key === "Escape") {
+                dropdown.classList.remove("show");
+                menuButton.setAttribute("aria-expanded", "false");
+            }
+        });
+    }
+
+    if (logoutButton) {
+        logoutButton.addEventListener("click", async function () {
+            if (!window.confirm("Are you sure you want to logout?")) return;
+            logoutButton.disabled = true;
+            try {
+                const response = await fetch("/api/logout", {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" }
+                });
+                if (response.ok) {
+                    window.location.href = "/login";
+                } else {
+                    alert("Logout failed. Please try again.");
+                    logoutButton.disabled = false;
+                }
+            } catch (err) {
+                alert("Network error logging out.");
+                logoutButton.disabled = false;
+            }
+        });
+    }
+
+    // ----------------------------------------------------
+    // Transaction Modal Handlers
+    // ----------------------------------------------------
+    const transactionModal = document.getElementById("transactionModal");
+    const addTransactionButton = document.getElementById("addTransactionButton");
+    const closeTransactionButton = document.getElementById("closeTransactionButton");
+    const cancelTransactionButton = document.getElementById("cancelTransactionButton");
+    const transactionForm = document.getElementById("transactionForm");
+    const dateInput = document.getElementById("transactionDate");
+
+    function openTxModal() {
+        if (!transactionModal) return;
+        transactionModal.classList.add("active");
+        if (dateInput && !dateInput.value) {
+            dateInput.value = getLocalToday();
+        }
+    }
+
+    function closeTxModal() {
+        if (!transactionModal) return;
+        transactionModal.classList.remove("active");
+    }
+
+    if (addTransactionButton) addTransactionButton.addEventListener("click", openTxModal);
+    if (closeTransactionButton) closeTransactionButton.addEventListener("click", closeTxModal);
+    if (cancelTransactionButton) cancelTransactionButton.addEventListener("click", closeTxModal);
+
+    if (transactionModal) {
+        transactionModal.addEventListener("click", function (e) {
+            if (e.target === transactionModal) closeTxModal();
+        });
+    }
+
+    // Delegate any element with data-open-modal="transaction"
+    document.addEventListener("click", function (e) {
+        const btn = e.target.closest("[data-open-modal='transaction']");
+        if (btn) {
+            e.preventDefault();
+            openTxModal();
+        }
+    });
+
+    if (transactionForm) {
+        transactionForm.addEventListener("submit", async function (e) {
+            e.preventDefault();
+            const submitBtn = document.getElementById("saveTransactionButton");
+            const typeRadio = document.querySelector('input[name="transactionType"]:checked');
+            const amountInput = document.getElementById("amount");
+            const categoryInput = document.getElementById("category");
+            const descInput = document.getElementById("description");
+            const dateVal = dateInput ? dateInput.value : getLocalToday();
+
+            const payload = {
+                type: typeRadio ? typeRadio.value : "expense",
+                amount: parseFloat(amountInput.value),
+                category: categoryInput.value,
+                description: descInput.value.trim(),
+                date: dateVal
+            };
+
+            if (submitBtn) {
+                submitBtn.disabled = true;
+                submitBtn.textContent = "Saving...";
+            }
+
+            try {
+                const res = await fetch("/api/transactions", {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify(payload)
+                });
+                const result = await res.json();
+                if (res.ok && result.success) {
+                    showAppToast("Transaction added successfully!");
+                    closeTxModal();
+                    transactionForm.reset();
+                    if (dateInput) dateInput.value = getLocalToday();
+                    window.dispatchEvent(new CustomEvent("transaction-added", { detail: payload }));
+                } else {
+                    alert(result.message || "Failed to add transaction");
+                }
+            } catch (err) {
+                alert("Error adding transaction: " + err.message);
+            } finally {
+                if (submitBtn) {
+                    submitBtn.disabled = false;
+                    submitBtn.textContent = "Add Transaction";
+                }
+            }
+        });
+    }
+
+    // ----------------------------------------------------
+    // Budget Modal Handlers
+    // ----------------------------------------------------
+    const budgetModal = document.getElementById("budgetModal");
+    const manageBudgetBtn = document.getElementById("manageBudgetButton");
+    const closeBudgetBtn = document.getElementById("closeBudgetButton");
+    const cancelBudgetBtn = document.getElementById("cancelBudgetButton");
+    const budgetForm = document.getElementById("budgetForm");
+
+    function openBgModal() {
+        if (!budgetModal) return;
+        budgetModal.classList.add("active");
+    }
+
+    function closeBgModal() {
+        if (!budgetModal) return;
+        budgetModal.classList.remove("active");
+    }
+
+    if (manageBudgetBtn) manageBudgetBtn.addEventListener("click", openBgModal);
+    if (closeBudgetBtn) closeBudgetBtn.addEventListener("click", closeBgModal);
+    if (cancelBudgetBtn) cancelBudgetBtn.addEventListener("click", closeBgModal);
+    if (budgetModal) {
+        budgetModal.addEventListener("click", function(e) {
+            if (e.target === budgetModal) closeBgModal();
+        });
+    }
+
+    // Delegate any element with data-open-modal="budget"
+    document.addEventListener("click", function (e) {
+        const btn = e.target.closest("[data-open-modal='budget']");
+        if (btn) {
+            e.preventDefault();
+            openBgModal();
+        }
+    });
+
+    if (budgetForm) {
+        budgetForm.addEventListener("submit", async function(e) {
+            e.preventDefault();
+            const budgetInput = document.getElementById("budgetAmount");
+            const submitBtn = document.getElementById("saveBudgetButton");
+            const amount = parseFloat(budgetInput.value);
+
+            if (submitBtn) {
+                submitBtn.disabled = true;
+                submitBtn.textContent = "Saving...";
+            }
+
+            try {
+                const res = await fetch("/api/budget", {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({ amount: amount })
+                });
+                const result = await res.json();
+                if (res.ok && result.success) {
+                    showAppToast("Monthly budget updated!");
+                    closeBgModal();
+                    window.dispatchEvent(new CustomEvent("budget-updated", { detail: { amount } }));
+                } else {
+                    alert(result.message || "Failed to update budget");
+                }
+            } catch (err) {
+                alert("Error saving budget: " + err.message);
+            } finally {
+                if (submitBtn) {
+                    submitBtn.disabled = false;
+                    submitBtn.textContent = "Save Budget";
+                }
+            }
+        });
+    }
+
+    // ----------------------------------------------------
+    // UPI Modal Handlers
+    // ----------------------------------------------------
+    const upiModal = document.getElementById("upiComingSoonModal");
+    const closeUpiBtn = document.getElementById("closeUpiComingSoonButton");
+
+    function openUpi() {
+        if (upiModal) upiModal.classList.add("active");
+    }
+    function closeUpi() {
+        if (upiModal) upiModal.classList.remove("active");
+    }
+
+    document.addEventListener("click", function (e) {
+        if (e.target.closest("#connectUpiButton") || e.target.closest("[data-open-modal='upi']")) {
+            e.preventDefault();
+            openUpi();
+        }
+    });
+    if (closeUpiBtn) closeUpiBtn.addEventListener("click", closeUpi);
+    if (upiModal) {
+        upiModal.addEventListener("click", function(e) {
+            if (e.target === upiModal) closeUpi();
+        });
+    }
+
+    // ----------------------------------------------------
+    // Help & Sidebar Upgrade Buttons
+    // ----------------------------------------------------
+    const helpBtn = document.getElementById("helpNavLink");
+    if (helpBtn) {
+        helpBtn.addEventListener("click", function(e) {
+            e.preventDefault();
+            alert("Need help? Reach out to Finora Support at support@finora.app or visit our Help Center.");
+        });
+    }
+
+    const upgradeBtn = document.getElementById("sidebarUpgradeButton");
+    if (upgradeBtn) {
+        upgradeBtn.addEventListener("click", function(e) {
+            e.preventDefault();
+            alert("Smart AI Insights module is actively analyzing your trends! Detailed insights are available on the Forecast & Analytics pages.");
+        });
+    }
+
+    // Notifications button
+    document.querySelectorAll(".icon-button").forEach(btn => {
+        btn.addEventListener("click", function() {
+            alert("You have no new notifications right now.");
+        });
+    });
+
+});
+</script>
+
+{% block scripts %}{% endblock %}
+
+</body>
+</html>
+

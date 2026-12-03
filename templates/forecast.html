@@ -1,0 +1,168 @@
+{% extends "base.html" %}
+
+{% block title %}Finora - Expense Forecast{% endblock %}
+
+{% block content %}
+<!-- HEADER -->
+<header class="header">
+    <div>
+        <div class="breadcrumb">
+            Finance /
+            <span>Forecast</span>
+        </div>
+
+        <div class="title-with-ai" style="margin-bottom: 6px;">
+            <h1 style="margin: 0;">Expense Forecast</h1>
+            <span class="ai-tag">✦ ML Powered</span>
+        </div>
+        <p>Predictive financial modeling based on your historical cash outflow trends.</p>
+    </div>
+
+    <div class="header-actions">
+        <button class="icon-button" type="button" aria-label="Notifications">
+            🔔
+            <span class="notification-dot"></span>
+        </button>
+
+        <button class="add-button" id="addTransactionButton" type="button">
+            <span>+</span>
+            Add Transaction
+        </button>
+    </div>
+</header>
+
+<!-- KPI STRIP -->
+<section class="kpi-strip">
+    <div class="kpi-card">
+        <p>Next Month Projected</p>
+        <h2 id="fcNextMonthVal">₹0</h2>
+        <div class="kpi-sub">
+            <span class="positive" id="fcNextMonthPill">Estimated outflow</span>
+        </div>
+    </div>
+
+    <div class="kpi-card">
+        <p>3-Month Projection</p>
+        <h2 id="fc3MonthVal">₹0</h2>
+        <div class="kpi-sub">
+            <span>Quarterly cumulative estimate</span>
+        </div>
+    </div>
+
+    <div class="kpi-card">
+        <p>Projected Monthly Savings</p>
+        <h2 id="fcSavingsVal" style="color: #20a86b;">₹0</h2>
+        <div class="kpi-sub">
+            <span>Assuming steady income</span>
+        </div>
+    </div>
+
+    <div class="kpi-card">
+        <p>Spending Trajectory</p>
+        <h2 id="fcTrajectoryVal">Stable</h2>
+        <div class="kpi-sub">
+            <span id="fcTrajectorySub">ML Pattern Analysis</span>
+        </div>
+    </div>
+</section>
+
+<!-- 3-MONTH PREDICTION CARDS -->
+<section class="forecast-cards-row" id="forecastCardsRow">
+    <!-- Populated via JS -->
+</section>
+
+<!-- TRAJECTORY CHART -->
+<section class="card" style="margin-bottom: 22px;">
+    <div class="card-header">
+        <div>
+            <h3>Historical Spending vs Forecast Trajectory</h3>
+            <p>Solid line indicates actual recorded spend; dashed line represents machine learning forecast</p>
+        </div>
+    </div>
+
+    <div class="chart-wrapper" style="height: 320px;">
+        <canvas id="forecastTrajectoryChart"></canvas>
+    </div>
+</section>
+
+<!-- AI INSIGHTS & SAVINGS SIMULATOR -->
+<section style="display: grid; grid-template-columns: 1.2fr 1fr; gap: 20px;">
+    <!-- AI INSIGHTS -->
+    <div class="card">
+        <div class="card-header">
+            <div>
+                <div class="title-with-ai">
+                    <h3>AI Financial Recommendations</h3>
+                    <span class="ai-tag">Smart Advice</span>
+                </div>
+                <p>Automated findings derived from your spending variance</p>
+            </div>
+        </div>
+
+        <div style="display: flex; flex-direction: column; gap: 14px;">
+            <div class="insight-box">
+                <div class="insight-icon">✦</div>
+                <div>
+                    <strong>Top Spending Driver</strong>
+                    <p id="fcDriverText">
+                        Food and shopping constitute over 45% of your discretionary outflow. Modulating restaurant visits can save up to ₹2,500/month.
+                    </p>
+                </div>
+            </div>
+
+            <div class="insight-box" style="background: #f0fdf4; border-color: #dcfce7;">
+                <div class="insight-icon" style="background: #dcfce7; color: #16a34a;">✓</div>
+                <div>
+                    <strong style="color: #16a34a;">Savings Opportunity</strong>
+                    <p id="fcOpportunityText" style="color: #4b5563;">
+                        Your recurring bills remain steady. Locking a fixed monthly budget of ₹45,000 will build a 20% rainy day cushion.
+                    </p>
+                </div>
+            </div>
+
+            <div class="insight-box" style="background: #fffbeb; border-color: #fef3c7;">
+                <div class="insight-icon" style="background: #fef3c7; color: #b45309;">⚠</div>
+                <div>
+                    <strong style="color: #b45309;">Variance Warning</strong>
+                    <p id="fcVarianceText" style="color: #4b5563;">
+                        Weekend spending is on average 35% higher than weekdays. Setting a weekend cap can prevent end-of-month budget strain.
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- SAVINGS SIMULATOR -->
+    <div class="savings-simulator" style="margin-top: 0;">
+        <h3>Interactive Savings Simulator</h3>
+        <p>Select a spending reduction target to see how minor habit adjustments compound into tangible savings.</p>
+
+        <div class="simulator-options">
+            <button type="button" class="sim-btn" data-reduction="5">Cut 5%</button>
+            <button type="button" class="sim-btn active" data-reduction="10">Cut 10%</button>
+            <button type="button" class="sim-btn" data-reduction="15">Cut 15%</button>
+            <button type="button" class="sim-btn" data-reduction="20">Cut 20%</button>
+        </div>
+
+        <div class="sim-result">
+            <div>
+                <span style="font-size: 11px; color: #9da7c2; display: block; margin-bottom: 4px;">Potential Monthly Savings</span>
+                <strong id="simSavingsVal">₹0</strong>
+            </div>
+            <div style="text-align: right;">
+                <span style="font-size: 11px; color: #9da7c2; display: block; margin-bottom: 4px;">Revised Next Month Spend</span>
+                <strong id="simRevisedSpend" style="color: #60a5fa;">₹0</strong>
+            </div>
+        </div>
+
+        <p style="font-size: 10px; color: #9da7c2; margin-top: 14px; margin-bottom: 0;">
+            ✦ Cutting just 10% from discretionary expenses preserves significant capital without impacting essential bills.
+        </p>
+    </div>
+</section>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/forecast.js') }}"></script>
+{% endblock %}
+

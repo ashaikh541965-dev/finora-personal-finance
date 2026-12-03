@@ -1,0 +1,143 @@
+{% extends "base.html" %}
+
+{% block title %}Finora - Analytics{% endblock %}
+
+{% block content %}
+<!-- HEADER -->
+<header class="header">
+    <div>
+        <div class="breadcrumb">
+            Finance /
+            <span>Analytics</span>
+        </div>
+
+        <h1>Financial Analytics & Reports</h1>
+        <p>Deep dive into your cash flow trends, category distributions, and spending habits.</p>
+    </div>
+
+    <div class="header-actions">
+        <select id="analyticsMonthSelect" class="filter-select" style="min-width: 160px;">
+            <!-- Populated via JS -->
+        </select>
+
+        <button class="icon-button" type="button" aria-label="Notifications">
+            🔔
+            <span class="notification-dot"></span>
+        </button>
+
+        <button class="add-button" id="addTransactionButton" type="button">
+            <span>+</span>
+            Add Transaction
+        </button>
+    </div>
+</header>
+
+<!-- KPI STRIP -->
+<section class="kpi-strip">
+    <div class="kpi-card">
+        <p>Selected Month Income</p>
+        <h2 id="anIncome" style="color: #20a86b;">₹0</h2>
+        <div class="kpi-sub">
+            <span class="positive" id="anIncomeChange">↑ 0% vs last month</span>
+        </div>
+    </div>
+
+    <div class="kpi-card">
+        <p>Selected Month Expenses</p>
+        <h2 id="anExpense" style="color: #ed5c68;">₹0</h2>
+        <div class="kpi-sub">
+            <span class="negative" id="anExpenseChange">↑ 0% vs last month</span>
+        </div>
+    </div>
+
+    <div class="kpi-card">
+        <p>Net Monthly Savings</p>
+        <h2 id="anSavings">₹0</h2>
+        <div class="kpi-sub">
+            <span>Income minus expenses</span>
+        </div>
+    </div>
+
+    <div class="kpi-card">
+        <p>Savings Rate</p>
+        <h2 id="anSavingsRate">0%</h2>
+        <div class="kpi-sub">
+            <span class="positive" id="anSavingsStatus">On Track</span>
+        </div>
+    </div>
+</section>
+
+<!-- CHARTS GRID -->
+<section class="analytics-grid-two">
+    <!-- CASH FLOW TREND -->
+    <div class="card">
+        <div class="card-header">
+            <div>
+                <h3>Cash Flow History</h3>
+                <p>Monthly income vs expenses comparison</p>
+            </div>
+            <select id="analyticsPeriod">
+                <option value="6">Last 6 months</option>
+                <option value="12">Last 12 months</option>
+            </select>
+        </div>
+
+        <div class="chart-wrapper" style="height: 310px;">
+            <canvas id="analyticsCashFlowChart"></canvas>
+        </div>
+    </div>
+
+    <!-- CATEGORY DISTRIBUTION -->
+    <div class="category-breakdown-card">
+        <div class="card-header" style="margin-bottom: 10px;">
+            <div>
+                <h3>Expense Breakdown</h3>
+                <p id="anBreakdownMonthText">Category allocation</p>
+            </div>
+        </div>
+
+        <div class="expense-chart" style="width: 200px; height: 200px; margin: 0 auto 16px;">
+            <canvas id="analyticsDoughnutChart"></canvas>
+            <div class="donut-center">
+                <strong id="analyticsTotalExpense">₹0</strong>
+                <span>Total Spent</span>
+            </div>
+        </div>
+
+        <div id="analyticsCategoryList">
+            <!-- Populated via JS -->
+        </div>
+    </div>
+</section>
+
+<!-- MONTHLY COMPARISON TABLE -->
+<section class="table-card" style="margin-top: 22px;">
+    <div style="padding: 18px 20px 14px; border-bottom: 1px solid #edf0f5;">
+        <h3 style="font-size: 14px; color: #1c2538; font-weight: 700;">Monthly Performance Summary</h3>
+        <p style="font-size: 11px; color: #8b93a4; margin-top: 3px;">Historical trajectory and savings rates across months</p>
+    </div>
+
+    <div class="table-responsive">
+        <table class="data-table">
+            <thead>
+                <tr>
+                    <th>Month</th>
+                    <th>Total Income</th>
+                    <th>Total Expenses</th>
+                    <th>Net Balance</th>
+                    <th>Savings Rate</th>
+                    <th>Status</th>
+                </tr>
+            </thead>
+            <tbody id="analyticsMonthlyTableBody">
+                <!-- Dynamically loaded -->
+            </tbody>
+        </table>
+    </div>
+</section>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/analytics.js') }}"></script>
+{% endblock %}
+

@@ -1,0 +1,142 @@
+{% extends "base.html" %}
+
+{% block title %}Finora - Budgets{% endblock %}
+
+{% block content %}
+<!-- HEADER -->
+<header class="header">
+    <div>
+        <div class="breadcrumb">
+            Finance /
+            <span>Budgets</span>
+        </div>
+
+        <h1>Monthly Budgets & Goals</h1>
+        <p>Establish spending limits, monitor category allocations, and prevent overspending.</p>
+    </div>
+
+    <div class="header-actions">
+        <button class="icon-button" type="button" aria-label="Notifications">
+            🔔
+            <span class="notification-dot"></span>
+        </button>
+
+        <button class="add-button" id="manageBudgetButton" type="button">
+            <span>⚙</span>
+            Manage Budget
+        </button>
+    </div>
+</header>
+
+<!-- FEATURED BUDGET HERO CARD -->
+<section class="budget-hero">
+    <div class="budget-hero-top">
+        <div>
+            <div style="font-size: 11px; font-weight: 700; color: #6257e8; text-transform: uppercase; letter-spacing: 0.8px; margin-bottom: 6px;" id="bgCurrentMonthName">
+                Current Month Budget
+            </div>
+            <div class="budget-hero-numbers">
+                <h1 id="bgUsedDisplay">₹0</h1>
+                <span>used of <strong id="bgTotalDisplay" style="color: #172033;">₹0</strong> limit</span>
+            </div>
+        </div>
+
+        <div style="text-align: right;">
+            <span style="font-size: 11px; color: #8b93a4; display: block; margin-bottom: 4px;">Remaining Balance</span>
+            <h2 id="bgRemainingDisplay" style="color: #20a86b; font-size: 26px; font-weight: 800;">₹0</h2>
+        </div>
+    </div>
+
+    <div class="budget-progress-lg">
+        <div class="budget-progress-bar-lg" id="bgProgressBarLg" style="width: 0%;"></div>
+    </div>
+
+    <div style="display: flex; justify-content: space-between; align-items: center; font-size: 11px; font-weight: 600; color: #6b7280;">
+        <span id="bgPercentageBadge">0% utilized</span>
+        <span id="bgHealthStatus" class="positive">● On Track</span>
+    </div>
+
+    <div class="budget-stats-strip">
+        <div class="budget-stat-item">
+            <span>Daily Spending Allowance</span>
+            <strong id="bgDailyAllowance">₹0 / day</strong>
+        </div>
+        <div class="budget-stat-item">
+            <span>Days Remaining in Month</span>
+            <strong id="bgDaysRemaining">0 days</strong>
+        </div>
+        <div class="budget-stat-item">
+            <span>Budget Recommendation</span>
+            <strong id="bgRecommendation">Set target limit</strong>
+        </div>
+    </div>
+</section>
+
+<!-- WARNING / ALERT (IF ANY) -->
+<div class="budget-warning" id="bgWarningBanner" style="display: none; margin-bottom: 22px;">
+    <span>⚠</span>
+    <p id="bgWarningText">
+        You are nearing your spending threshold. Review recent expenses to stay on track.
+    </p>
+</div>
+
+<!-- TWO-COLUMN GRID: CATEGORY BREAKDOWN & UPI/TIPS -->
+<section style="display: grid; grid-template-columns: 1.4fr 1fr; gap: 20px;">
+    <!-- CATEGORY ALLOCATIONS -->
+    <div class="card">
+        <div class="card-header">
+            <div>
+                <h3>Category Spend vs Estimates</h3>
+                <p>Tracking your major outflow buckets against recommended distributions</p>
+            </div>
+        </div>
+
+        <div id="bgCategoryList" style="display: flex; flex-direction: column; gap: 14px;">
+            <!-- Populated via JS -->
+        </div>
+    </div>
+
+    <!-- UPI & ADVICE -->
+    <div style="display: flex; flex-direction: column; gap: 20px;">
+        <!-- UPI SYNC CARD -->
+        <div class="card" style="background: linear-gradient(135deg, #f7f9fd, #eef3ff); border: 1px solid #dbe4f9;">
+            <div style="display: flex; align-items: center; gap: 12px; margin-bottom: 12px;">
+                <div style="width: 40px; height: 40px; border-radius: 10px; background: #6257e8; color: white; display: flex; align-items: center; justify-content: center; font-size: 18px; font-weight: 800;">
+                    ₹
+                </div>
+                <div>
+                    <h3 style="font-size: 14px; font-weight: 700; color: #172033; margin: 0;">Connect to UPI</h3>
+                    <span style="font-size: 10px; color: #6257e8; font-weight: 600;">Automated Sync</span>
+                </div>
+            </div>
+
+            <p style="font-size: 11px; color: #5a667f; line-height: 1.5; margin-bottom: 16px;">
+                Link your UPI payment app to automatically record transactions and get real-time threshold notifications before exceeding budget.
+            </p>
+
+            <button class="connect-upi-button" id="connectUpiButton" type="button" style="width: 100%; justify-content: center;">
+                <span class="upi-icon">₹</span>
+                <span>Connect to UPI</span>
+                <span class="upi-arrow">→</span>
+            </button>
+        </div>
+
+        <!-- BUDGET DISCIPLINE TIPS -->
+        <div class="card">
+            <h3 style="font-size: 13px; font-weight: 700; color: #172033; margin-bottom: 10px;">
+                ✦ Budgeting Rules of Thumb
+            </h3>
+            <ul style="padding-left: 18px; font-size: 11px; color: #6b7280; line-height: 1.7;">
+                <li><strong>50/30/20 Rule:</strong> 50% for necessities, 30% for wants, 20% dedicated to savings.</li>
+                <li><strong>Daily pacing:</strong> Keep daily non-essential purchases below your daily allowance.</li>
+                <li><strong>Review weekly:</strong> Checking budgets midway through the month prevents end-of-month surprises.</li>
+            </ul>
+        </div>
+    </div>
+</section>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/budgets.js') }}"></script>
+{% endblock %}
+
